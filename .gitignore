@@ -137,6 +137,10 @@ celerybeat.pid
 # Environments
 .env
 .envrc
+docker-output/
+data/raw-*.json
+data/metadata-current.json
+data/iptv-merge-report.json
 .venv
 env/
 venv/
@@ -207,7 +211,12 @@ marimo/_lsp/
 __marimo__/
 
 .DS_Store
-data/
+
+# SQLite database (contains IPTV credentials and runtime state)
+data/iptv.db
+data/iptv.db-shm
+data/iptv.db-wal
+
+# Runtime outputs
 playlist/
-config/
-tools/
+output/

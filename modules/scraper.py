@@ -1,9 +1,14 @@
-import re, random, json, requests
-from pathlib import Path
+import re, random, requests
+from modules.db import IPTVDatabase, get_database
 
 
 class Scraper:
-    def __init__(self, cfg: dict, common_config: dict):
+    def __init__(
+        self,
+        cfg: dict,
+        common_config: dict,
+        db: IPTVDatabase | None = None,
+    ):
         self.eas_ip = cfg["eas_ip"]
         self.eas_port = cfg["eas_port"]
         self.user_id = cfg["user_id"]
@@ -12,10 +17,7 @@ class Scraper:
         self.custom_str = cfg["custom_str"]
         self.encrypt_key = cfg["encrypt_key"]
 
-        self.data_dir = common_config.get("data_dir")
-        self.raw_file_name = common_config.get("raw_file_name")
-
-        self.output_path = Path(self.data_dir) / self.raw_file_name
+        self.db = db or get_database(common_config)
 
         self.stbIP = None
         self.encrypt_token = None
@@ -25,10 +27,14 @@ class Scraper:
         self.session = requests.Session()
 
     def run(self):
+        self.authenticate()
+        self.get_channels()
+
+    def authenticate(self):
+        """建立可复用的 EPG 鉴权会话，但不抓取频道列表。"""
         self.login()
         self.auth()
         self.portal_auth()
-        self.get_channels()
 
     def login(self):
         url = (
@@ -160,11 +166,7 @@ class Scraper:
                 channels.append(cfg)
 
         if channels:
-            try:
-                with open(self.output_path, "w", encoding="utf-8") as f:
-                    json.dump(channels, f, ensure_ascii=False, indent=4)
-                print("[Scraper] Raw data fetched and saved successfully.")
-            except IOError as e:
-                print(f"[Scraper] Failed to write to file: {e}")
+            count = self.db.save_raw_channels(channels)
+            print(f"[Scraper] {count} raw channels fetched and saved to database.")
         else:
             print("[Scraper] No channels found in the fetched data.")

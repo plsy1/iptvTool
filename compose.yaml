@@ -1,0 +1,15 @@
+services:
+  iptvtool:
+    image: ${IPTV_IMAGE:-ghcr.io/plsy1/iptvtool:latest}
+    build:
+      context: .
+    container_name: iptvtool
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      IPTV_WEB_HOST: ${IPTV_WEB_HOST:-0.0.0.0}
+      IPTV_WEB_PORT: ${IPTV_WEB_PORT:-8000}
+    volumes:
+      - ${IPTV_DATA_DIR:-./data}:/app/data
+      - ${IPTV_PLAYLIST_DIR:-./playlist}:/app/playlist

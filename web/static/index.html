@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPTVtool</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230071e3'/%3E%3Cstop offset='100%25' stop-color='%235856d6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Crect x='6' y='9' width='20' height='14' rx='3' fill='none' stroke='white' stroke-width='2.2'/%3E%3Cpolygon points='14,13 14,19 19.5,16' fill='white'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261202t" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-logo">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="5" width="19" height="14" rx="3"></rect>
+              <polygon points="10,9.2 10,14.8 15.2,12" fill="currentColor" stroke="none"></polygon>
+            </svg>
+            <span class="brand-dot" id="server-dot" title="服务在线"></span>
+          </div>
+          <div class="brand-text">
+            <h1>IPTV<span>tool</span></h1>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" id="nav-tabs">
+          <div class="nav-group-label">工作台</div>
+          <button class="nav-tab active" data-tab="console">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span>任务控制台</span>
+          </button>
+          <button class="nav-tab" data-tab="profiles">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/></svg>
+            <span>M3U 配置</span>
+          </button>
+
+          <div class="nav-group-label">频道与规则</div>
+          <button class="nav-tab" data-tab="sort">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>频道排序</span>
+          </button>
+          <button class="nav-tab" data-tab="tvg-rules">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>台名规则</span>
+          </button>
+          <button class="nav-tab" data-tab="group-rules">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>分组规则</span>
+          </button>
+          <button class="nav-tab" data-tab="changes">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            <span>变更记录</span>
+          </button>
+
+          <div class="nav-group-label">系统</div>
+          <button class="nav-tab" data-tab="config">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span>系统配置</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-stats">
+          <div class="stat-row" title="SQLite 中活跃频道数">
+            <span class="pill-label">频道库</span>
+            <strong id="stat-raw">-</strong>
+          </div>
+          <div class="stat-row" title="已格式化频道数">
+            <span class="pill-label">已格式化</span>
+            <strong id="stat-iptv">-</strong>
+          </div>
+          <div class="stat-row" title="playlist/*.m3u">
+            <span class="pill-label">M3U 列表</span>
+            <strong id="stat-playlists">-</strong>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-block" id="btn-refresh" title="刷新状态">刷新状态</button>
+      </div>
+    </aside>
+
+    <div class="content-area">
+
+    <!-- Tab 1: Task Console -->
+    <main class="console-layout tab-view" id="view-console">
+      <div class="page-head">
+        <div>
+          <h2>任务控制台</h2>
+          <p class="page-sub">执行数据抓取、格式化、回看探测与 M3U 批量生成，实时查看日志与进度</p>
+        </div>
+        <div class="page-head-actions">
+          <button class="btn btn-primary btn-sm" data-cmd="all">
+            <span>一键更新</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-gen-all-profiles">
+            <span>一键生成全部 M3U</span>
+          </button>
+        </div>
+      </div>
+
+      <section class="panel action-bar-panel">
+        <div class="action-bar-group">
+          <span class="action-group-label">单步执行</span>
+          <div class="action-pills">
+            <button class="btn btn-secondary btn-sm" data-cmd="fetch">fetch · 抓取</button>
+            <button class="btn btn-secondary btn-sm" data-cmd="format">format · 格式化</button>
+            <button class="btn btn-secondary btn-sm" data-cmd="playback">playback · 回看探测</button>
+            <button class="btn btn-secondary btn-sm" data-cmd="diff">diff · 变更检测</button>
+            <button class="btn btn-secondary btn-sm" data-cmd="check">check · 鉴权检查</button>
+          </div>
+        </div>
+        <form id="form-generate" class="action-bar-group action-bar-scan">
+          <span class="action-group-label">组播扫盲</span>
+          <div class="scan-controls">
+            <select id="gen-area" name="area" class="select-compact"></select>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-gen-unused">扫描未使用组播</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="panel terminal-panel">
+        <div class="terminal-header">
+          <div class="terminal-meta">
+            <span class="badge badge-idle" id="task-badge">空闲</span>
+            <code class="cmd-preview" id="task-cmd">等待执行任务...</code>
+            <span class="elapsed" id="task-elapsed"></span>
+          </div>
+          <div class="terminal-actions">
+            <label class="checkbox-row compact">
+              <input type="checkbox" id="chk-autoscroll" checked />
+              <span>自动滚动</span>
+            </label>
+            <button class="btn btn-danger btn-sm hidden" id="btn-cancel">停止任务</button>
+            <button class="btn btn-ghost btn-sm" id="btn-copy">复制</button>
+            <button class="btn btn-ghost btn-sm" id="btn-clear">清屏</button>
+          </div>
+        </div>
+        <div class="progress-bar-wrap hidden" id="progress-wrap">
+          <div class="progress-meta">
+            <span id="progress-label">处理中...</span>
+            <span class="progress-stats" id="progress-stats">0 / 0 (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <pre class="terminal-body" id="terminal-output"><span class="log-muted">点击上方任意命令开始运行，日志将在此实时流式输出。</span></pre>
+      </div>
+
+      <div class="panel history-panel">
+        <div class="card-header">
+          <h2>最近任务记录</h2>
+          <span class="hint" id="history-count">0 条</span>
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="empty-state">暂无运行记录</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tab 2: M3U Profiles -->
+    <main class="workspace-config tab-view hidden" id="view-profiles">
+      <aside class="panel config-sidebar">
+        <div class="card-header">
+          <h2>M3U Profiles</h2>
+          <button class="btn btn-secondary btn-sm" id="btn-profile-new">+ 新建</button>
+        </div>
+        <div class="config-nav" id="profile-nav"></div>
+        <div style="margin-top: 12px">
+          <button class="btn btn-primary btn-block" id="btn-profile-gen-all">一键生成全部</button>
+        </div>
+      </aside>
+
+      <section class="panel config-editor-panel">
+        <div class="section-toolbar">
+          <div>
+            <h2 id="profile-editor-title">M3U Profile</h2>
+            <span class="hint" id="profile-editor-sub">独立控制流类型、代理地址、播放器格式与排除频道</span>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary btn-sm" id="btn-profile-generate">立即生成</button>
+            <button class="btn btn-danger btn-sm" id="btn-profile-delete">删除</button>
+            <button class="btn btn-primary btn-sm" id="btn-profile-save">保存 Profile</button>
+          </div>
+        </div>
+
+        <div class="config-body">
+          <div class="subscribe-bar">
+            <span class="hint">HTTP 订阅地址</span>
+            <code id="profile-subscribe-url">-</code>
+            <button class="btn btn-ghost btn-sm" id="btn-profile-copy-url">复制链接</button>
+          </div>
+
+          <div class="config-grid">
+            <label>
+              <span>Profile 名称（唯一标识）</span>
+              <input type="text" id="pf-name" placeholder="如 泰安自用单播 / ku9-home" />
+            </label>
+            <label>
+              <span>输出文件名</span>
+              <input type="text" id="pf-filename" placeholder="留空自动使用 <名称>.m3u" />
+            </label>
+            <label>
+              <span>流类型</span>
+              <select id="pf-stream-type">
+                <option value="unicast">单播 (unicast)</option>
+                <option value="multicast">组播 (multicast)</option>
+              </select>
+            </label>
+            <label>
+              <span>播放器格式</span>
+              <select id="pf-player-format">
+                <option value="aptv">APTV / 标准 (aptv)</option>
+                <option value="ku9">酷9 (ku9: |UTC)</option>
+                <option value="rtp2httpd">rtp2httpd (x-tvg-url + offset)</option>
+                <option value="all">全部格式 (all: aptv + ku9 + rtp2httpd)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="config-grid" id="pf-unicast-fields">
+            <label>
+              <span>单播直播 rtsp:// 替换前缀（留空保持直连）</span>
+              <input type="text" id="pf-live-prefix" placeholder="如 rtsp://your-host:8554/rtp/ 或 http://your-host:4200/rtsp/" />
+            </label>
+            <label>
+              <span>单播回看 rtsp:// 替换前缀（留空保持直连）</span>
+              <input type="text" id="pf-catchup-prefix" placeholder="如 http://your-host:8554/rtp/" />
+            </label>
+          </div>
+
+          <div class="config-grid hidden" id="pf-multicast-fields">
+            <label>
+              <span>地市区域</span>
+              <select id="pf-area"></select>
+            </label>
+            <label>
+              <span>组播代理模板 udpxy_base_url（留空继承系统配置）</span>
+              <input type="text" id="pf-udpxy" placeholder="http://192.168.0.1:5140/{}?fcc=124.132.240.66:15970" />
+            </label>
+          </div>
+
+          <div class="checkbox-group">
+            <label class="checkbox-row">
+              <input type="checkbox" id="pf-enable-catchup" checked />
+              <span>包含回看地址 (catchup-source)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="pf-enabled" checked />
+              <span>启用（参与一键生成全部）</span>
+            </label>
+          </div>
+
+          <div class="exclude-picker-section">
+            <div class="card-header">
+              <h2>排除频道（按 user_channel_id）<span class="hint" id="pf-exclude-count">已排除 0 个</span></h2>
+              <div class="toolbar-right">
+                <label class="checkbox-row compact">
+                  <input type="checkbox" id="pf-exclude-only" />
+                  <span>只看已排除</span>
+                </label>
+                <label class="checkbox-row compact">
+                  <input type="checkbox" id="pf-dup-only" />
+                  <span>只看重名</span>
+                </label>
+                <input type="text" id="pf-exclude-search" class="input-inline" placeholder="搜索频道号或台名..." />
+              </div>
+            </div>
+            <div class="exclude-grid" id="pf-exclude-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Tab 3: Channel Sort Rules -->
+    <main class="workspace-wide tab-view hidden" id="view-sort">
+      <div class="panel sort-main">
+        <div class="section-toolbar">
+          <div class="toolbar-left">
+            <h2>频道排序规则</h2>
+            <span class="hint" id="sort-summary">0 条规则</span>
+          </div>
+          <div class="toolbar-right">
+            <input type="text" id="sort-search" class="input-inline" placeholder="搜索频道或分组..." />
+            <button class="btn btn-ghost btn-sm" id="btn-sort-mode">切换文本编辑</button>
+            <button class="btn btn-ghost btn-sm" id="btn-sort-reload">重新加载</button>
+            <button class="btn btn-primary btn-sm" id="btn-sort-save">保存排序</button>
+          </div>
+        </div>
+
+        <form id="form-sort-add" class="inline-add-bar">
+          <input type="text" id="sort-new-group" placeholder="分组（如 央视 / 卫视 / 山东）" />
+          <input type="text" id="sort-new-name" placeholder="频道名称（如 CCTV1综合）" required />
+          <button type="submit" class="btn btn-secondary btn-sm">添加到末尾</button>
+        </form>
+
+        <div class="sort-list" id="sort-list">
+          <div class="empty-state">加载中...</div>
+        </div>
+        <div class="config-body hidden" id="sort-text-container">
+          <p class="hint-block">使用 <code>#分组名</code> 分组，每行一个频道名，支持批量复制粘贴与快速调序：</p>
+          <textarea id="sort-text-editor" class="json-editor" spellcheck="false" placeholder="#央视&#10;CCTV1综合&#10;CCTV2财经"></textarea>
+        </div>
+      </div>
+
+      <aside class="panel sort-side">
+        <div class="card-header">
+          <h2>未排序的频道</h2>
+          <span class="hint" id="unsorted-count">0 个</span>
+        </div>
+        <p class="hint-block">以下频道存在于当前数据库，但未出现在左侧排序表中，点击即可快速追加：</p>
+        <div class="unsorted-list" id="unsorted-list">
+          <div class="empty-state">暂无未排序频道</div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Tab 3: TVG Name Rules -->
+    <main class="workspace-split tab-view hidden" id="view-tvg-rules">
+      <section class="panel rules-editor-panel">
+        <div class="section-toolbar">
+          <div>
+            <h2>tvg_name 清洗规则（DSL）</h2>
+            <span class="hint">从上到下顺序执行，保存后 generate / format 立即生效</span>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-ghost btn-sm" id="btn-tvg-mode">切换文本编辑</button>
+            <button class="btn btn-ghost btn-sm" id="btn-tvg-reset">恢复默认</button>
+            <button class="btn btn-secondary btn-sm" id="btn-tvg-preview">试算预览</button>
+            <button class="btn btn-primary btn-sm" id="btn-tvg-save">保存规则</button>
+          </div>
+        </div>
+        <div class="config-body">
+          <div class="rule-error hidden" id="tvg-rule-error"></div>
+
+          <!-- Visual mode -->
+          <div id="tvg-visual-container" class="tvg-visual-wrap">
+            <form id="form-tvg-add" class="tvg-add-bar">
+              <select id="tvg-new-kind">
+                <option value="exact">精确重命名 (exact)</option>
+                <option value="strip">删除字样 (strip)</option>
+                <option value="id">按频道号 (id)</option>
+                <option value="replace">子串替换 (replace)</option>
+                <option value="regex">正则替换 (regex)</option>
+              </select>
+              <input type="text" id="tvg-new-left" placeholder="匹配内容" required />
+              <input type="text" id="tvg-new-right" placeholder="替换为" />
+              <button type="submit" class="btn btn-secondary btn-sm">+ 添加</button>
+            </form>
+            <div class="tvg-rule-list" id="tvg-rule-list"></div>
+          </div>
+
+          <!-- Direct text DSL mode -->
+          <div id="tvg-text-container" class="tvg-text-wrap hidden">
+            <div class="syntax-cheatsheet">
+              <code>strip: 超高清, 高清, " "</code>
+              <code>id: 8 => CCTV5+</code>
+              <code>exact: 原名 => 新名</code>
+              <code>replace: 旧串 => 新串</code>
+              <code>regex: 正则 => \1</code>
+            </div>
+            <textarea id="tvg-rules-editor" class="json-editor" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel rules-preview-panel">
+        <div class="section-toolbar">
+          <div class="toolbar-left">
+            <h2>实时试算预览</h2>
+            <span class="hint" id="tvg-preview-stats">-</span>
+          </div>
+          <div class="toolbar-right">
+            <label class="checkbox-row compact">
+              <input type="checkbox" id="chk-tvg-changed-only" />
+              <span>只看有变化</span>
+            </label>
+            <label class="checkbox-row compact">
+              <input type="checkbox" id="chk-tvg-dup-only" />
+              <span>只看重名</span>
+            </label>
+            <input type="text" id="tvg-preview-search" class="input-inline" placeholder="过滤频道名..." />
+          </div>
+        </div>
+
+        <div class="inline-sample-bar">
+          <input type="text" id="tvg-sample-id" placeholder="频道号(可选)" />
+          <input type="text" id="tvg-sample-name" placeholder="输入任意频道名即时测试，如 CCTV5 体育赛事高清" />
+          <div class="sample-output" id="tvg-sample-output">→ -</div>
+        </div>
+
+        <div class="preview-table-wrap">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th style="width: 58px">号</th>
+                <th>原始频道名</th>
+                <th>清洗后 tvg_name</th>
+              </tr>
+            </thead>
+            <tbody id="tvg-preview-tbody">
+              <tr><td colspan="3" class="empty-state">加载中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Tab 4: Group Rules -->
+    <main class="workspace-split tab-view hidden" id="view-group-rules">
+      <section class="panel rules-editor-panel">
+        <div class="section-toolbar">
+          <div>
+            <h2>频道分组规则（group-title）</h2>
+            <span class="hint">按顺序命中第一条即生效，保存后 generate / format 立即生效</span>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-ghost btn-sm" id="btn-grp-mode">切换文本编辑</button>
+            <button class="btn btn-secondary btn-sm" id="btn-grp-preview">试算预览</button>
+            <button class="btn btn-primary btn-sm" id="btn-grp-save">保存规则</button>
+          </div>
+        </div>
+        <div class="config-body">
+          <div class="rule-error hidden" id="grp-rule-error"></div>
+
+          <div id="grp-visual-container" class="tvg-visual-wrap">
+            <form id="form-grp-add" class="tvg-add-bar">
+              <select id="grp-new-kind">
+                <option value="contains">包含关键词 (contains)</option>
+                <option value="exact">精确台名 (exact)</option>
+                <option value="id">按频道号 (id)</option>
+                <option value="regex">正则匹配 (regex)</option>
+                <option value="default">默认分组 (default)</option>
+              </select>
+              <input type="text" id="grp-new-left" placeholder="关键词（如 CCTV / 卫视）" required />
+              <input type="text" id="grp-new-right" placeholder="分组名（如 央视频道）" />
+              <button type="submit" class="btn btn-secondary btn-sm">+ 添加</button>
+            </form>
+            <div class="tvg-rule-list" id="grp-rule-list"></div>
+          </div>
+
+          <div id="grp-text-container" class="tvg-text-wrap hidden">
+            <div class="syntax-cheatsheet">
+              <code>contains: CCTV => 央视频道</code>
+              <code>exact: 山东教育 => 山东频道</code>
+              <code>id: 8 => 央视频道</code>
+              <code>regex: ^CCTV => 央视频道</code>
+              <code>default: 其他频道</code>
+            </div>
+            <textarea id="grp-rules-editor" class="json-editor" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel rules-preview-panel">
+        <div class="section-toolbar">
+          <div class="toolbar-left">
+            <h2>分组试算预览</h2>
+            <span class="hint" id="grp-preview-stats">-</span>
+          </div>
+          <div class="toolbar-right">
+            <select id="grp-preview-filter" class="input-inline" style="width: 140px !important">
+              <option value="">全部分组</option>
+            </select>
+            <input type="text" id="grp-preview-search" class="input-inline" placeholder="过滤频道名..." />
+          </div>
+        </div>
+
+        <div class="inline-sample-bar">
+          <input type="text" id="grp-sample-id" placeholder="频道号(可选)" />
+          <input type="text" id="grp-sample-name" placeholder="输入任意频道名测试分组，如 CCTV5+高清" />
+          <div class="sample-output" id="grp-sample-output">→ -</div>
+        </div>
+
+        <div class="preview-table-wrap">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th style="width: 58px">号</th>
+                <th>tvg_name</th>
+                <th>分组 (group-title)</th>
+              </tr>
+            </thead>
+            <tbody id="grp-preview-tbody">
+              <tr><td colspan="3" class="empty-state">加载中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Tab 6: Channel Changes -->
+    <main class="workspace-single tab-view hidden" id="view-changes">
+      <section class="panel sort-main">
+        <div class="section-toolbar">
+          <div class="toolbar-left">
+            <h2>频道变更历史（channel_changes）</h2>
+            <span class="hint" id="changes-count">0 条记录</span>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary btn-sm" id="btn-changes-copy-md">复制 Markdown</button>
+            <button class="btn btn-ghost btn-sm" id="btn-changes-reload">刷新</button>
+          </div>
+        </div>
+
+        <form id="form-change-add" class="inline-add-bar">
+          <input type="text" id="change-new-date" placeholder="日期（YYYY-MM-DD）" required />
+          <input type="text" id="change-new-summary" placeholder="更新内容（如 上线频道: xxx; 下线频道: yyy）" required />
+          <button type="submit" class="btn btn-primary btn-sm">+ 新增记录</button>
+        </form>
+
+        <div class="sort-list" id="changes-list">
+          <div class="empty-state">加载中...</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Tab 7: Config Management -->
+    <main class="console-layout tab-view hidden" id="view-config">
+      <div class="page-head">
+        <div>
+          <h2>系统配置</h2>
+          <p class="page-sub">管理 IPTV 鉴权账号、M3U 全局默认值、回看探测与格式化参数（保存在 SQLite）</p>
+        </div>
+      </div>
+
+      <div class="segmented-bar" id="config-nav"></div>
+
+      <section class="panel config-editor-panel">
+        <div class="section-toolbar">
+          <div>
+            <h2 id="config-title">请选择配置</h2>
+            <span class="hint" id="config-desc"></span>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-ghost btn-sm" id="btn-config-mode">切换原始 JSON</button>
+            <button class="btn btn-ghost btn-sm" id="btn-config-reload">重置</button>
+            <button class="btn btn-primary btn-sm" id="btn-config-save">保存配置</button>
+          </div>
+        </div>
+
+        <div id="config-form-container" class="config-body"></div>
+        <div id="config-json-container" class="config-body hidden">
+          <textarea id="config-json-editor" class="json-editor" spellcheck="false"></textarea>
+        </div>
+      </section>
+    </main>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js?v=20261202x"></script>
+</body>
+</html>
