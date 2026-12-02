@@ -150,6 +150,8 @@ const els = {
   pfCatchupPrefix: document.getElementById("pf-catchup-prefix"),
   pfUdpxy: document.getElementById("pf-udpxy"),
   pfEnableCatchup: document.getElementById("pf-enable-catchup"),
+  pfKeepQueryWrap: document.getElementById("pf-keep-query-wrap"),
+  pfKeepQuery: document.getElementById("pf-keep-query"),
   pfEnabled: document.getElementById("pf-enabled"),
   pfExcludeCount: document.getElementById("pf-exclude-count"),
   pfExcludeOnly: document.getElementById("pf-exclude-only"),
@@ -1889,10 +1891,11 @@ function renderProfileNav() {
       pf.area === "all" ? "全部地市" : AREA_LABELS[pf.area] || pf.area;
     const fmtLabel =
       pf.player_format === "all" ? "全部格式" : pf.player_format || "aptv";
+    const queryTag = pf.keep_unicast_query ? " · 带参数" : "";
     const metaText =
       pf.stream_type === "multicast"
-        ? `组播 · ${areaLabel} · ${fmtLabel}`
-        : `单播 · ${fmtLabel}`;
+        ? `组播 · ${areaLabel}${queryTag} · ${fmtLabel}`
+        : `单播${queryTag} · ${fmtLabel}`;
     btn.innerHTML = `<strong>${pf.name}</strong><small>${metaText}</small>`;
     btn.addEventListener("click", () => {
       state.selectedProfileName = pf.name;
@@ -1915,6 +1918,7 @@ function fillProfileForm(pf) {
     els.pfCatchupPrefix.value = "";
     els.pfUdpxy.value = "";
     els.pfEnableCatchup.checked = true;
+    els.pfKeepQuery.checked = false;
     els.pfEnabled.checked = true;
     state.editingExcludeIds = new Set();
   } else {
@@ -1929,6 +1933,7 @@ function fillProfileForm(pf) {
     els.pfCatchupPrefix.value = pf.catchup_rtsp_prefix || "";
     els.pfUdpxy.value = pf.udpxy_base_url || "";
     els.pfEnableCatchup.checked = !!pf.enable_catchup;
+    els.pfKeepQuery.checked = !!pf.keep_unicast_query;
     els.pfEnabled.checked = !!pf.enabled;
     state.editingExcludeIds = new Set((pf.exclude_ids || []).map(String));
   }
@@ -2048,6 +2053,7 @@ els.btnProfileSave.addEventListener("click", async () => {
     catchup_rtsp_prefix: els.pfCatchupPrefix.value.trim(),
     udpxy_base_url: els.pfUdpxy.value.trim(),
     enable_catchup: els.pfEnableCatchup.checked,
+    keep_unicast_query: els.pfKeepQuery.checked,
     enabled: els.pfEnabled.checked,
     exclude_ids: Array.from(state.editingExcludeIds),
   };

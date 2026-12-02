@@ -60,6 +60,7 @@ class M3UProfileRequest(BaseModel):
     catchup_rtsp_prefix: str = ""
     player_format: str = "aptv"
     enable_catchup: bool = True
+    keep_unicast_query: bool = False
     exclude_ids: list[str] = Field(default_factory=list)
     enabled: bool = True
 

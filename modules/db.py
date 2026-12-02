@@ -44,7 +44,9 @@ class IPTVDatabase:
                     group_title TEXT NOT NULL DEFAULT '',
                     mul_live TEXT NOT NULL DEFAULT '',
                     uni_live TEXT NOT NULL DEFAULT '',
+                    uni_live_full TEXT NOT NULL DEFAULT '',
                     uni_playback TEXT NOT NULL DEFAULT '',
+                    uni_playback_auth TEXT NOT NULL DEFAULT '',
                     is_active INTEGER NOT NULL DEFAULT 1,
                     first_seen_at TEXT NOT NULL,
                     last_seen_at TEXT NOT NULL,
@@ -103,12 +105,35 @@ class IPTVDatabase:
                     catchup_rtsp_prefix TEXT NOT NULL DEFAULT '',
                     player_format TEXT NOT NULL DEFAULT 'standard',
                     enable_catchup INTEGER NOT NULL DEFAULT 1,
+                    keep_unicast_query INTEGER NOT NULL DEFAULT 0,
                     exclude_ids_json TEXT NOT NULL DEFAULT '[]',
                     enabled INTEGER NOT NULL DEFAULT 1,
                     updated_at TEXT NOT NULL
                 );
                 """
             )
+            self._ensure_column(
+                conn, "channels", "uni_live_full", "TEXT NOT NULL DEFAULT ''"
+            )
+            self._ensure_column(
+                conn, "channels", "uni_playback_auth", "TEXT NOT NULL DEFAULT ''"
+            )
+            self._ensure_column(
+                conn,
+                "m3u_profiles",
+                "keep_unicast_query",
+                "INTEGER NOT NULL DEFAULT 0",
+            )
+
+    @staticmethod
+    def _ensure_column(
+        conn: sqlite3.Connection, table: str, column: str, definition: str
+    ) -> None:
+        cols = {
+            row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()
+        }
+        if column not in cols:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
 
     # ------------------------------------------------------------------
     # Raw & formatted channels
@@ -204,9 +229,9 @@ class IPTVDatabase:
                     INSERT INTO channels (
                         channel_id, channel_name, user_channel_id,
                         tvg_id, tvg_name, group_title,
-                        mul_live, uni_live, uni_playback,
+                        mul_live, uni_live, uni_live_full, uni_playback, uni_playback_auth,
                         is_active, first_seen_at, last_seen_at, formatted_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)
                     ON CONFLICT(channel_id) DO UPDATE SET
                         channel_name = excluded.channel_name,
                         tvg_id = excluded.tvg_id,
@@ -214,7 +239,9 @@ class IPTVDatabase:
                         group_title = excluded.group_title,
                         mul_live = excluded.mul_live,
                         uni_live = excluded.uni_live,
+                        uni_live_full = excluded.uni_live_full,
                         uni_playback = excluded.uni_playback,
+                        uni_playback_auth = excluded.uni_playback_auth,
                         formatted_at = excluded.formatted_at
                     """,
                     (
@@ -226,7 +253,9 @@ class IPTVDatabase:
                         str(rec.get("group_title") or ""),
                         str(rec.get("mul_live") or ""),
                         str(rec.get("uni_live") or ""),
+                        str(rec.get("uni_live_full") or ""),
                         str(rec.get("uni_playback") or ""),
+                        str(rec.get("uni_playback_auth") or ""),
                         now,
                         now,
                         now,
@@ -254,7 +283,8 @@ class IPTVDatabase:
     def load_formatted_channels(self, active_only: bool = True) -> list[dict[str, Any]]:
         query = (
             "SELECT channel_id, channel_name, tvg_id, tvg_name, group_title, "
-            "mul_live, uni_live, uni_playback FROM channels WHERE formatted_at IS NOT NULL"
+            "mul_live, uni_live, uni_live_full, uni_playback, uni_playback_auth "
+            "FROM channels WHERE formatted_at IS NOT NULL"
         )
         if active_only:
             query += " AND is_active = 1"
@@ -270,7 +300,9 @@ class IPTVDatabase:
                 "group_title": row["group_title"],
                 "mul_live": row["mul_live"],
                 "uni_live": row["uni_live"],
+                "uni_live_full": row["uni_live_full"],
                 "uni_playback": row["uni_playback"],
+                "uni_playback_auth": row["uni_playback_auth"],
             }
             for row in rows
         ]
@@ -539,6 +571,7 @@ class IPTVDatabase:
             "catchup_rtsp_prefix": row["catchup_rtsp_prefix"],
             "player_format": fmt,
             "enable_catchup": bool(row["enable_catchup"]),
+            "keep_unicast_query": bool(row["keep_unicast_query"]),
             "exclude_ids": json.loads(row["exclude_ids_json"] or "[]"),
             "enabled": bool(row["enabled"]),
             "updated_at": row["updated_at"],
@@ -608,6 +641,7 @@ class IPTVDatabase:
                         catchup_rtsp_prefix = ?,
                         player_format = ?,
                         enable_catchup = ?,
+                        keep_unicast_query = ?,
                         exclude_ids_json = ?,
                         enabled = ?,
                         updated_at = ?
@@ -624,6 +658,7 @@ class IPTVDatabase:
                         str(profile.get("catchup_rtsp_prefix") or "").strip(),
                         player_format,
                         1 if profile.get("enable_catchup", True) else 0,
+                        1 if profile.get("keep_unicast_query", False) else 0,
                         json.dumps(exclude_ids, ensure_ascii=False),
                         1 if profile.get("enabled", True) else 0,
                         now,
@@ -638,9 +673,9 @@ class IPTVDatabase:
                     INSERT INTO m3u_profiles (
                         name, description, stream_type, area, output_filename,
                         udpxy_base_url, live_rtsp_prefix, catchup_rtsp_prefix,
-                        player_format, enable_catchup, exclude_ids_json,
-                        enabled, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        player_format, enable_catchup, keep_unicast_query,
+                        exclude_ids_json, enabled, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(name) DO UPDATE SET
                         description = excluded.description,
                         stream_type = excluded.stream_type,
@@ -651,6 +686,7 @@ class IPTVDatabase:
                         catchup_rtsp_prefix = excluded.catchup_rtsp_prefix,
                         player_format = excluded.player_format,
                         enable_catchup = excluded.enable_catchup,
+                        keep_unicast_query = excluded.keep_unicast_query,
                         exclude_ids_json = excluded.exclude_ids_json,
                         enabled = excluded.enabled,
                         updated_at = excluded.updated_at
@@ -666,6 +702,7 @@ class IPTVDatabase:
                         str(profile.get("catchup_rtsp_prefix") or "").strip(),
                         player_format,
                         1 if profile.get("enable_catchup", True) else 0,
+                        1 if profile.get("keep_unicast_query", False) else 0,
                         json.dumps(exclude_ids, ensure_ascii=False),
                         1 if profile.get("enabled", True) else 0,
                         now,

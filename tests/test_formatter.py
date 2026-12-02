@@ -73,12 +73,28 @@ class FormatterTest(unittest.TestCase):
             ),
         )
         self.assertEqual(
+            record["uni_live_full"],
+            (
+                "rtsp://112.245.125.70:1554/iptv/import/Tvod/"
+                "iptv/001/001/ch123.rsc/92742_Uni.sdp"
+                "?userid=test"
+            ),
+        )
+        self.assertEqual(
             record["uni_playback"],
             (
                 "rtsp://112.245.125.70:1554/iptv/Tvod/iptv/"
                 "001/001/ch123.rsc?tvdr="
                 "${(b)yyyyMMddHHmmss:utc}GMT-"
                 "${(e)yyyyMMddHHmmss:utc}GMT"
+            ),
+        )
+        self.assertEqual(
+            record["uni_playback_auth"],
+            (
+                "rtsp://124.132.240.33/live/ch123.mpg?auth=test"
+                "&utcprogrambegin=${(b)yyyyMMddHHmmss:utc}"
+                "&utcprogramend=${(e)yyyyMMddHHmmss:utc}"
             ),
         )
 

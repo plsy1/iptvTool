@@ -157,6 +157,7 @@ class M3UPlaylistGenerator:
         area = profile.get("area", "taian")
         player_format = profile.get("player_format", "standard")
         enable_catchup = bool(profile.get("enable_catchup", True))
+        keep_unicast_query = bool(profile.get("keep_unicast_query", False))
         exclude_ids = {str(x).strip() for x in (profile.get("exclude_ids") or [])}
         udpxy_template = profile.get("udpxy_base_url") or self.udpxy_base_url
         live_prefix = profile.get("live_rtsp_prefix") or ""
@@ -205,7 +206,11 @@ class M3UPlaylistGenerator:
                 )
 
                 if stream_type == "unicast":
-                    url = self._apply_rtsp_prefix(ch.get("uni_live", ""), live_prefix)
+                    if keep_unicast_query:
+                        raw_uni = ch.get("uni_live_full") or ch.get("uni_live", "")
+                    else:
+                        raw_uni = (ch.get("uni_live") or "").split("?", 1)[0]
+                    url = self._apply_rtsp_prefix(raw_uni, live_prefix)
                 else:
                     from helpers.playlist import replace_third_ip_byte
 
@@ -227,7 +232,12 @@ class M3UPlaylistGenerator:
                     f'tvg-logo="{tvg_logo}" '
                 )
 
-                raw_catchup = ch.get("uni_playback", "")
+                if keep_unicast_query:
+                    raw_catchup = ch.get("uni_playback_auth") or ch.get(
+                        "uni_playback", ""
+                    )
+                else:
+                    raw_catchup = ch.get("uni_playback", "")
                 if enable_catchup and raw_catchup:
                     catchup_url = self._apply_rtsp_prefix(raw_catchup, catchup_prefix)
                     catchup_url = self._format_catchup_for_player(

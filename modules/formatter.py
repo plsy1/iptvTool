@@ -3,13 +3,18 @@ import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from tqdm import tqdm
 from typing import Optional
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit, urlunsplit
 from modules.db import IPTVDatabase, get_database
 from modules.group_rules import GroupRuleEngine, default_group_rules_from_config
 from modules.tvg_rules import TvgNameRuleEngine, default_rules_from_config
 
 
 class Formatter:
+    AUTH_TIMESHIFT_QUERY = (
+        "utcprogrambegin=${(b)yyyyMMddHHmmss:utc}"
+        "&utcprogramend=${(e)yyyyMMddHHmmss:utc}"
+    )
+
     def __init__(
         self,
         cfg: dict,
@@ -34,6 +39,27 @@ class Formatter:
         self.not_found = []
 
 
+    @classmethod
+    def _build_auth_playback_url(cls, channel: dict) -> str:
+        """Build authenticated catch-up URL from TimeShiftURL or ChannelSDP."""
+        source = str(
+            channel.get("TimeShiftURL") or channel.get("ChannelSDP") or ""
+        )
+        match = re.search(r"rtsp://[^|\s]+", source)
+        if not match:
+            return ""
+        parsed = urlsplit(match.group(0))
+        path = re.sub(r"\.sdp$", ".mpg", parsed.path, flags=re.IGNORECASE)
+        query = parsed.query
+        query = (
+            f"{query}&{cls.AUTH_TIMESHIFT_QUERY}"
+            if query
+            else cls.AUTH_TIMESHIFT_QUERY
+        )
+        return urlunsplit(
+            (parsed.scheme, parsed.netloc, path, query, parsed.fragment)
+        )
+
     def run(self):
         raw_data = self.load_raw()
         self.process_all(raw_data)
@@ -56,7 +82,9 @@ class Formatter:
             else channel_url
         )
         uni_live = ""
+        uni_live_full = ""
         uni_playback = ""
+        uni_playback_auth = self._build_auth_playback_url(channel)
         warnings = None
 
         match = re.search(
@@ -72,7 +100,8 @@ class Formatter:
                 timeout=5,
             )
             if redirects:
-                uni_live = redirects[-1].split("?", 1)[0]
+                uni_live_full = redirects[-1]
+                uni_live = uni_live_full.split("?", 1)[0]
                 parsed = urlparse(uni_live)
                 media_id = re.search(r"(ch\d+)", parsed.path)
                 if parsed.hostname and media_id:
@@ -99,7 +128,9 @@ class Formatter:
             "group_title": group_title,
             "mul_live": mul_live,
             "uni_live": uni_live,
+            "uni_live_full": uni_live_full,
             "uni_playback": uni_playback,
+            "uni_playback_auth": uni_playback_auth,
         }
 
         return record, warnings

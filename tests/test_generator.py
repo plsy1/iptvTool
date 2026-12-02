@@ -87,6 +87,71 @@ class GeneratorSortTest(unittest.TestCase):
             )
         )
 
+    def test_profile_keep_unicast_query_option(self):
+        self.generator.db.save_formatted_channels(
+            [
+                {
+                    "ChannelID": "ch-1",
+                    "ChannelName": "CCTV1高清",
+                    "tvg_id": "1",
+                    "tvg_name": "CCTV1",
+                    "group_title": "央视",
+                    "mul_live": "rtp://239.253.249.1:8000",
+                    "uni_live": "rtsp://112.245.125.48:1554/iptv/ch1.sdp",
+                    "uni_live_full": "rtsp://112.245.125.48:1554/iptv/ch1.sdp?life=86400000&crypt=abc",
+                    "uni_playback": "rtsp://112.245.125.48:1554/iptv/Tvod/iptv/001/001/ch1.rsc?tvdr=${(b)yyyyMMddHHmmss:utc}GMT-${(e)yyyyMMddHHmmss:utc}GMT",
+                    "uni_playback_auth": "rtsp://124.132.240.33/live/ch1.mpg?AuthInfo=xyz&utcprogrambegin=${(b)yyyyMMddHHmmss:utc}&utcprogramend=${(e)yyyyMMddHHmmss:utc}",
+                }
+            ]
+        )
+
+        bare_profile = self.generator.db.save_m3u_profile(
+            {
+                "name": "uni-bare",
+                "stream_type": "unicast",
+                "output_filename": "uni-bare.m3u",
+                "keep_unicast_query": False,
+                "enable_catchup": True,
+                "live_rtsp_prefix": "http://proxy.local/rtsp/",
+                "catchup_rtsp_prefix": "http://proxy.local/rtsp/",
+            }
+        )
+        full_profile = self.generator.db.save_m3u_profile(
+            {
+                "name": "uni-full",
+                "stream_type": "unicast",
+                "output_filename": "uni-full.m3u",
+                "keep_unicast_query": True,
+                "enable_catchup": True,
+                "live_rtsp_prefix": "http://proxy.local/rtsp/",
+                "catchup_rtsp_prefix": "http://proxy.local/rtsp/",
+            }
+        )
+
+        self.assertFalse(bare_profile["keep_unicast_query"])
+        self.assertTrue(full_profile["keep_unicast_query"])
+
+        bare_res = self.generator.generate_profile(bare_profile)
+        full_res = self.generator.generate_profile(full_profile)
+
+        bare_text = Path(bare_res["output_path"]).read_text(encoding="utf-8")
+        full_text = Path(full_res["output_path"]).read_text(encoding="utf-8")
+
+        self.assertIn("http://proxy.local/rtsp/112.245.125.48:1554/iptv/ch1.sdp\n", bare_text)
+        self.assertNotIn("life=86400000", bare_text)
+        self.assertIn(
+            'catchup-source="http://proxy.local/rtsp/112.245.125.48:1554/iptv/Tvod/iptv/001/001/ch1.rsc?tvdr=${(b)yyyyMMddHHmmss:utc}GMT-${(e)yyyyMMddHHmmss:utc}GMT"',
+            bare_text,
+        )
+        self.assertIn(
+            "http://proxy.local/rtsp/112.245.125.48:1554/iptv/ch1.sdp?life=86400000&crypt=abc\n",
+            full_text,
+        )
+        self.assertIn(
+            'catchup-source="http://proxy.local/rtsp/124.132.240.33/live/ch1.mpg?AuthInfo=xyz&utcprogrambegin=${(b)yyyyMMddHHmmss:utc}&utcprogramend=${(e)yyyyMMddHHmmss:utc}"',
+            full_text,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
